@@ -1,6 +1,19 @@
 # Photo Face Fixer
 
+<p align="center">
+  <img src="assets/app_icon.png" width="160" height="160" alt="Photo Face Fixer App Icon" />
+</p>
+
 A PyQt6 desktop tool for viewing, editing, syncing, and stripping **Picasa (`XMP-mwg-rs`)** and **Standard/Windows (`XMP-MP`)** people/face tags, with automatic oldest-date preservation.
+
+![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![PyQt6](https://img.shields.io/badge/UI-PyQt6-green)
+![ExifTool](https://img.shields.io/badge/Metadata-ExifTool-orange)
+![PyExifTool](https://img.shields.io/badge/Library-PyExifTool-yellow)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+
+---
 
 Designed to work alongside Picasa: use Picasa for bulk face recognition, and use **Photo Face Fixer** to bulk-sync tags, fix broken/duplicate people tags, strip unwanted tags, or manually tag faces in old scanned photos.
 
