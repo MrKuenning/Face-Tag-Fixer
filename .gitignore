@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+venv/
+env/
+concept.txt
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# PyInstaller build artifacts & compiled releases
+build/
+dist/
+releases/*
+!releases/Compile EXE.bat
+*.spec
+*.exe
+
+# Local user data
+app/remembered_names.json
+remembered_names.json
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
