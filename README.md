@@ -1,92 +1,135 @@
-# Photo Face Fixer
-
 <p align="center">
-  <img src="assets/app_icon.png" width="160" height="160" alt="Photo Face Fixer App Icon" />
+  🚀 <strong><a href="https://mrkuenning.github.io">Explore more apps &amp; tools in the MrKuenning App Portfolio →</a></strong>
 </p>
 
-A PyQt6 desktop tool for viewing, editing, syncing, and stripping **Picasa (`XMP-mwg-rs`)** and **Standard/Windows (`XMP-MP`)** people/face tags, with automatic oldest-date preservation.
+# Photo Face Tag Fixer
 
-![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![PyQt6](https://img.shields.io/badge/UI-PyQt6-green)
-![ExifTool](https://img.shields.io/badge/Metadata-ExifTool-orange)
-![PyExifTool](https://img.shields.io/badge/Library-PyExifTool-yellow)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
+<p align="center">
+  <img src="assets/app_icon.png" alt="Photo Face Fixer Logo" width="128" />
+</p>
+
+<p align="center">
+  A desktop photo organizer's companion for viewing, editing, syncing, and cleaning up people and face tags while keeping your original photo dates intact.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.0.2-blue?style=flat" alt="Version" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat" alt="Python" />
+  <img src="https://img.shields.io/badge/UI-PyQt6-41CD52?style=flat" alt="PyQt6" />
+  <img src="https://img.shields.io/badge/Engine-ExifTool%20%2B%20PyExifTool-orange?style=flat" alt="ExifTool" />
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat" alt="Platform" />
+</p>
 
 ---
 
-Designed to work alongside Picasa: use Picasa for bulk face recognition, and use **Photo Face Fixer** to bulk-sync tags, fix broken/duplicate people tags, strip unwanted tags, or manually tag faces in old scanned photos.
+<p align="center">
+  <img width="900" alt="Photo Face Fixer Main Interface" src="https://github.com/user-attachments/assets/37c8edb9-91c5-44e1-bf13-0dd42610aff5" />
+</p>
 
-## Features
+## Key Features
 
-- **Dual-Format Reading & Writing**
-  - Reads and writes both **Picasa (`XMP-mwg-rs:RegionInfo`)** and **Windows Photo Gallery / Everything Search (`XMP-MP:RegionInfoMP`)** face regions.
-  - Detects and highlights mismatches between Picasa and Standard tags, with one-click conflict resolution (`Load Picasa Only` / `Load Standard Only`).
-- **Interactive Visual Face Tagging**
-  - Left-click and drag on any empty area of a photo to draw a new face bounding box.
-  - Click a box to select it; drag to move or drag any of the 8 handles to resize.
-  - Double-click a box (or press `F2`) to rename it with instant autocomplete.
-  - Press `Delete` / `Backspace` to remove a selected face box.
-  - Mouse wheel to zoom; Right-drag, Middle-drag, or `Space`+Left-drag to pan.
-- **Remembered Family Names**
-  - Automatically learns names from loaded/saved photos into `remembered_names.json` (saved next to the app script or `.exe`).
-  - Sort remembered names by **Recent**, **Frequent**, or **A-Z**, filter them, and click any name to assign it to the selected face.
-- **Oldest-Date Preservation & `NOTAG` Cleanup**
-  - Compares `DateTimeOriginal` (Taken), `FileCreateDate` (Created), and `FileModifyDate` (Modify) and restores `FileModifyDate` to the oldest valid date (priority: Taken > Created > Modify).
-  - Removes the `NOTAG` keyword automatically when faces are present.
-- **Batch Operations**
-  - **Batch: Sync Picasa ↔ Standard + Fix Dates** (bulk-converts and fixes dates across loaded/filtered photos).
-  - **Batch: Fix Dates Only**
-  - **Batch: Strip All People Tags** (cleanly removes `XMP-mwg-rs:RegionInfo`, `XMP-MP:RegionInfoMP`, and `XMP-iptcExt:PersonInImage`).
+- **Sync & Repair People Tags:** Keeps face tags consistent between Picasa and Windows Photo Gallery / Windows File Explorer so every app sees the same names and boxes.
+- **Visual Face Box Editor:** Draw new face boxes directly on any photo, drag to reposition or resize them, and type or click a name to label someone in seconds.
+- **Instant Conflict Detection:** Spots photos where different apps disagree on who is tagged and lets you pick which version to keep with one click.
+- **Smart Name Memory:** Automatically learns family and friend names from your photos, ranks them by recent or frequent use, and offers instant autocomplete.
+- **Automatic Date Protection:** Prevents file modification dates from jumping to "today" when saving tags by automatically restoring the oldest valid photo date.
+- **One-Click Batch Cleanup:** Sync tags, fix dates, or completely strip all people tags across hundreds of photos at once.
 
-## Requirements
+<!-- TODO: Add screenshot of visual face-box editing on a loaded photo -->
+<!-- TODO: Add screenshot of conflict resolution / mismatch banner -->
 
-- **Python 3.10+** (when running from source)
-  - Dependencies listed in `app/requirements.txt` (`PyQt6`, `PyExifTool`) are installed automatically into `.venv` by the install scripts.
-- **ExifTool**
-  - **Windows**: Installed at `C:\Exiftool\exiftool.exe`, via `winget install OliverBetz.ExifTool`, or available on `PATH` (the app can also prompt to install it on first run).
-  - **macOS**: `brew install exiftool`
-  - **Linux**:
+---
+
+## Quick Start
+
+### Prebuilt Release (Windows)
+1. Download the latest `Photo Face Fixer v1.0.2.exe` from the **Releases** page.
+2. Double-click the executable to launch — no Python installation required.
+3. If ExifTool is not bundled or detected on your PC, the app will prompt you to install it automatically or let you browse to your `exiftool.exe`.
+
+<details>
+<summary>Install and Run from Source (Windows, macOS, &amp; Linux)</summary>
+
+**Prerequisites:**
+- **Python 3.10+**
+- **ExifTool:**
+  - **Windows:** Installed at `C:\Exiftool\exiftool.exe`, via `winget install OliverBetz.ExifTool`, or available on `PATH` (the app can also prompt to install it on first run).
+  - **macOS:** `brew install exiftool`
+  - **Linux:**
     - Ubuntu / Debian: `sudo apt install libimage-exiftool-perl`
     - Fedora: `sudo dnf install perl-Image-ExifTool`
     - Arch Linux: `sudo pacman -S perl-image-exiftool`
 
-## Installation & Running
-
-### Windows
-1. **Install**: Double-click `Install Photo Face Fixer (Windows).bat` (or run it from Command Prompt / PowerShell).
-   This creates a `.venv` virtual environment and installs all required Python packages.
-2. **Run**: Double-click `Run Photo Face Fixer (Windows).bat`, or pass photo/folder paths from a terminal:
+**Windows:**
+1. Clone or download this repository.
+2. Double-click `Install (Windows).bat` to create a `.venv` virtual environment and install dependencies.
+3. Double-click `Run (Windows).bat` to start the app (or pass photo/folder paths on the command line):
    ```bat
-   "Run Photo Face Fixer (Windows).bat" "C:\Path\To\Photos"
+   "Run (Windows).bat" "C:\Path\To\Photos"
    ```
 
-### macOS & Linux
-1. **Install**: Open a terminal in the project folder and run:
+**macOS & Linux:**
+1. Clone or download this repository and open a terminal in the project folder.
+2. Make the scripts executable and run the installer:
    ```bash
-   chmod +x "Install Photo Face Fixer (Linux & macOS).sh" "Run Photo Face Fixer (Linux & macOS).sh"
-   ./"Install Photo Face Fixer (Linux & macOS).sh"
+   chmod +x "Install (Linux & macOS).sh" "Run (Linux & macOS).sh"
+   ./"Install (Linux & macOS).sh"
    ```
-   This creates a `.venv` virtual environment and installs all required Python packages.
-2. **Run**:
+3. Launch the app:
    ```bash
-   ./"Run Photo Face Fixer (Linux & macOS).sh"
+   ./"Run (Linux & macOS).sh"
    ```
-   You can also pass photo or folder paths as command-line arguments:
+   You can also pass photo or folder paths as arguments:
    ```bash
-   ./"Run Photo Face Fixer (Linux & macOS).sh" /path/to/photos
+   ./"Run (Linux & macOS).sh" /path/to/photos
    ```
 
-### Building Standalone Windows `.exe`
-Run `releases\Compile EXE.bat` to compile a standalone executable into the `releases/` folder with the current version number (for example, `releases\Photo Face Fixer v1.0.1.exe`).
+**Building a Standalone Windows `.exe`:**
+- Run `releases\Compile EXE.bat` to package a standalone executable into `releases\Photo Face Fixer v1.0.2.exe`.
 
-## Project Structure
+</details>
 
-- `app/` — Application Python source files (`face_fixer.py`, `main_window.py`, `metadata_engine.py`, `name_store.py`, `photo_canvas.py`, `version.py`, `requirements.txt`)
-- `assets/` — Application icons (`app_icon.ico`, `app_icon.png`)
-- `releases/` — `Compile EXE.bat` and versioned standalone `.exe` builds
+---
 
-## Keyboard Shortcuts
+## Usage Guide
+
+### 1. Adding & Filtering Photos
+- Drag and drop photos or entire folders **anywhere** onto the app window, or use **`+ Photos`** / **`+ Folder`** in the top bar.
+- Check **`Clear on drop`** if you want newly dropped photos to replace your current queue instead of appending to it.
+- Use the filter dropdown above the photo list (**All Photos**, **Needs Sync / Mismatch**, **Has Faces**, **No Faces**, **Unsaved Changes**) to focus on photos that still need attention.
+
+<!-- TODO: Add screenshot of loaded photo queue with status badges and filter dropdown -->
+
+### 2. Drawing, Moving & Renaming Face Boxes
+- **Draw a box:** Left-click and drag over any empty area of a photo.
+- **Select & move:** Click any box to select it, then drag inside the box to reposition it.
+- **Resize:** Drag any of the 8 corner/edge handles on a selected box.
+- **Rename:** Double-click a box (or press `F2`), type a name with autocomplete, and press `Enter` (or click **`Set`**).
+- **Remove:** Select a box and press `Delete` / `Backspace` (or click **`Remove`**).
+- **Navigate & zoom:** Scroll the mouse wheel to zoom; right-drag, middle-drag, or hold `Space` + left-drag to pan.
+
+<!-- TODO: Add screenshot of drawing/resizing a face box with color-coded labels -->
+
+### 3. Using Remembered Names
+- Names from loaded and saved photos are automatically saved for quick reuse.
+- Click any name in the **Remembered Names** list to immediately assign it to the currently selected face box.
+- Sort names by **Recent**, **Frequent**, or **A-Z**, filter them as you type, or use **`+`** / **`−`** next to the filter box to manually save or forget a name.
+
+### 4. Resolving Tag Mismatches
+- When a photo's Picasa and Standard tags differ, a red banner appears in the right panel.
+- Click **`Load Picasa Only`** or **`Load Standard Only`** to choose which set of faces to keep, then save the photo to sync both formats.
+
+### 5. Saving & Batch Operations
+- Click **`Save (Ctrl+S)`** to write changes to the current photo, or **`Save & Next`** (`Ctrl+Enter`) to save and advance to the next photo.
+- Click **`Options ▸`** in the bottom-right panel to toggle tag-writing targets (**Picasa**, **Standard**), **Fix Date to Oldest**, and **Remove NOTAG** (all enabled by default).
+- Use the top-right batch buttons to process your entire loaded list at once:
+  - **`Batch: Sync All + Dates`** — Syncs tags across both formats, cleans up `NOTAG`, and restores oldest dates.
+  - **`Batch: Fix Dates`** — Restores file modification dates without altering face tags.
+  - **`Batch: Strip Tags`** — Permanently removes all people tags from every photo in the list.
+
+<!-- TODO: Add screenshot of expanded Options panel and Batch progress bar -->
+
+### Keyboard Shortcuts
 
 | Shortcut | Action |
 |---|---|
@@ -97,3 +140,70 @@ Run `releases\Compile EXE.bat` to compile a standalone executable into the `rele
 | `F2` | Rename selected face |
 | `Delete` / `Backspace` | Remove selected face box |
 | `Space` + Left-Drag | Pan image |
+
+---
+
+## All Features (Technical)
+
+<details>
+<summary>Click to expand full technical feature list</summary>
+
+- **Framework & Runtime:** Python 3.10+ with **PyQt6** (`Fusion` style, custom dark QSS stylesheet, `QGraphicsView` / `QGraphicsScene` interactive canvas).
+- **Concurrency:** Background `QThread` workers (`BatchScanThread`, `BatchActionThread`, `WingetInstallThread`) keep the UI responsive during folder scans, batch metadata writes, and optional `winget` ExifTool installation.
+- **Metadata Engine (`app/metadata_engine.py`):**
+  - Powered by **ExifTool** via **PyExifTool** (`ExifToolHelper`) with automatic `subprocess` fallback when `PyExifTool` is unavailable.
+  - `find_exiftool()` resolves `exiftool` across PyInstaller `_MEIPASS`, application directory, `C:\Exiftool\exiftool.exe`, `C:\Program Files\ExifTool\exiftool.exe`, `%LOCALAPPDATA%\Microsoft\WinGet\Links\exiftool.exe`, and system `PATH`.
+- **Dual-Format Face Region Schema:**
+  - **Picasa (`XMP-mwg-rs:RegionInfo`):** Normalized center-based coordinates (`Area.X`, `Area.Y`, `Area.W`, `Area.H`, `Type="Face"`).
+  - **Standard / Windows Live Photo Gallery (`XMP-MP:RegionInfoMP`):** Normalized top-left `Rectangle` coordinates (`x, y, w, h`), converted losslessly to/from center coordinates.
+  - **Tag Stripping:** Cleanly clears `XMP-mwg-rs:RegionInfo`, `XMP-MP:RegionInfoMP`, and `XMP-iptcExt:PersonInImage`.
+- **Supported Image Formats:** `.jpg`, `.jpeg`, `.jpe`, `.png`, `.tif`, `.tiff`, `.bmp`, `.webp`, `.heic`, `.heif`, `.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.rw2`.
+- **Oldest-Date Preservation & Keyword Cleanup:**
+  - Evaluates `DateTimeOriginal` (Taken), `FileCreateDate` (Created), and `FileModifyDate` (Modify) with priority `Taken > Created > Modify`, restoring `FileModifyDate` to the oldest valid timestamp.
+  - Automatically removes the `NOTAG` keyword (`IPTC:Keywords` / `XMP-dc:Subject`) when face regions are present.
+- **Interactive Canvas (`app/photo_canvas.py`):**
+  - Automatic EXIF orientation handling via `QImageReader.setAutoTransform(True)`.
+  - Color-coded bounding boxes: Synced (`#2ECC71`), Picasa Only (`#4A90E2`), Standard Only (`#F39C12`), Edited/Unsaved (`#FF4081`).
+  - Whole-window drag-and-drop via `QApplication` `eventFilter` supporting files and recursive folder traversal.
+
+</details>
+
+---
+
+## Additional Info
+
+### Configuration & Data Files
+- **`remembered_names.json`**: Stores learned person names, usage counts, and last-used timestamps. Saved in `app/remembered_names.json` when running from source, or next to the `.exe` when running the compiled release.
+- **`.ExifTool_config`**: Optional ExifTool composite tag configuration located next to `exiftool.exe` or in `C:\Exiftool\`.
+
+### Project Structure
+
+<details>
+<summary>View repository directory tree</summary>
+
+```text
+App1 - Face Tag Fixer/
+├── app/
+│   ├── face_fixer.py              # Application entry point & CLI path loader
+│   ├── main_window.py             # Main PyQt6 window, queue, batch & tag UI
+│   ├── metadata_engine.py         # ExifTool/PyExifTool dual-format tag & date engine
+│   ├── name_store.py              # Persistent remembered_names.json manager
+│   ├── photo_canvas.py            # Interactive QGraphicsView face-box canvas
+│   ├── requirements.txt           # Python dependencies (PyQt6, PyExifTool)
+│   └── version.py                 # Application name & version metadata
+├── assets/
+│   ├── app_icon.ico               # Windows application icon
+│   └── app_icon.png               # PNG logo/icon
+├── releases/
+│   ├── Compile EXE.bat            # PyInstaller build script (outputs versioned .exe)
+│   └── Photo Face Fixer v1.0.2.exe
+├── Install (Windows).bat          # Creates .venv and installs dependencies (Windows)
+├── Install (Linux & macOS).sh     # Creates .venv and installs dependencies (Linux/macOS)
+├── Run (Windows).bat              # Launches app via .venv (Windows)
+├── Run (Linux & macOS).sh         # Launches app via .venv (Linux/macOS)
+├── CHANGELOG.md
+├── LICENSE
+└── README.md
+```
+
+</details>

@@ -12,14 +12,16 @@ import os
 import subprocess
 from typing import Dict, List, Optional
 
-from PyQt6.QtCore import Qt, QStringListModel, QThread, pyqtSignal
+from PyQt6.QtCore import QEvent, Qt, QStringListModel, QThread, pyqtSignal
 from PyQt6.QtGui import QAction, QColor, QDragEnterEvent, QDropEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QCompleter,
     QFileDialog,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -47,16 +49,34 @@ from version import APP_NAME, __version__
 
 
 DARK_STYLESHEET = """
-QMainWindow, QWidget {
+QMainWindow, QWidget#CentralWidget, QDialog, QMessageBox {
     background-color: #14171E;
     color: #DCE3EA;
     font-family: "Segoe UI", sans-serif;
     font-size: 12px;
 }
+QWidget {
+    color: #DCE3EA;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 12px;
+}
+QLabel, QCheckBox {
+    background-color: transparent;
+}
 QFrame#Panel {
     background-color: #1B1F29;
     border: 1px solid #2A303E;
     border-radius: 8px;
+}
+QFrame#OptsFrame {
+    background-color: #161922;
+    border: 1px solid #2A303E;
+    border-radius: 6px;
+}
+QFrame#ConflictFrame {
+    background-color: #2A1F24;
+    border: 1px solid #C0392B;
+    border-radius: 6px;
 }
 QPushButton {
     background-color: #272D3B;
@@ -298,6 +318,7 @@ class MainWindow(QMainWindow):
         self._pending_scan_paths: List[str] = []
 
         self._build_ui()
+        self._enable_global_drop()
         self._setup_shortcuts()
         self._refresh_remembered_names()
 
@@ -322,6 +343,7 @@ class MainWindow(QMainWindow):
 
     def _build_ui(self) -> None:
         central = QWidget()
+        central.setObjectName("CentralWidget")
         self.setCentralWidget(central)
         root_layout = QVBoxLayout(central)
         root_layout.setContentsMargins(10, 10, 10, 8)
@@ -334,43 +356,47 @@ class MainWindow(QMainWindow):
         top_layout.setContentsMargins(10, 6, 10, 6)
         top_layout.setSpacing(8)
 
-        self.btn_add_files = QPushButton("+ Add Photos")
+        self.btn_add_files = QPushButton("+ Photos")
+        self.btn_add_files.setToolTip("Add one or more photos to the list")
         self.btn_add_files.clicked.connect(self.on_add_files)
-        self.btn_add_folder = QPushButton("+ Add Folder")
+        self.btn_add_folder = QPushButton("+ Folder")
+        self.btn_add_folder.setToolTip("Add all supported photos from a folder")
         self.btn_add_folder.clicked.connect(self.on_add_folder)
-        self.btn_clear_list = QPushButton("Clear List")
+        self.btn_clear_list = QPushButton("Clear")
+        self.btn_clear_list.setToolTip("Clear all photos from the list")
         self.btn_clear_list.clicked.connect(self.on_clear_list)
+
+        self.chk_clear_on_drop = QCheckBox("Clear on drop")
+        self.chk_clear_on_drop.setToolTip("Automatically clear the existing list when dropping new photos or folders")
 
         top_layout.addWidget(self.btn_add_files)
         top_layout.addWidget(self.btn_add_folder)
         top_layout.addWidget(self.btn_clear_list)
-
-        sep1 = QFrame()
-        sep1.setFrameShape(QFrame.Shape.VLine)
-        sep1.setStyleSheet("color: #2E3545;")
-        top_layout.addWidget(sep1)
-
-        self.btn_batch_sync = QPushButton("Batch: Sync Picasa ↔ Standard + Fix Dates")
-        self.btn_batch_sync.setObjectName("PrimaryBtn")
-        self.btn_batch_sync.setToolTip("Bulk convert Picasa <-> Standard/Windows tags, remove NOTAG, and fix Modify Date to oldest")
-        self.btn_batch_sync.clicked.connect(lambda: self.run_batch_action("sync"))
-
-        self.btn_batch_dates = QPushButton("Batch: Fix Dates Only")
-        self.btn_batch_dates.clicked.connect(lambda: self.run_batch_action("dates"))
-
-        self.btn_batch_strip = QPushButton("Batch: Strip All People Tags")
-        self.btn_batch_strip.setObjectName("DangerBtn")
-        self.btn_batch_strip.clicked.connect(self.on_batch_strip)
-
-        top_layout.addWidget(self.btn_batch_sync)
-        top_layout.addWidget(self.btn_batch_dates)
-        top_layout.addWidget(self.btn_batch_strip)
+        top_layout.addWidget(self.chk_clear_on_drop)
         top_layout.addStretch(1)
 
         self.progress_bar = QProgressBar()
         self.progress_bar.setFixedWidth(220)
         self.progress_bar.setVisible(False)
         top_layout.addWidget(self.progress_bar)
+
+        self.btn_batch_dates = QPushButton("Batch: Fix Dates")
+        self.btn_batch_dates.setToolTip("Fix File Modify Date to the oldest valid date across loaded photos")
+        self.btn_batch_dates.clicked.connect(lambda: self.run_batch_action("dates"))
+
+        self.btn_batch_strip = QPushButton("Batch: Strip Tags")
+        self.btn_batch_strip.setObjectName("DangerBtn")
+        self.btn_batch_strip.setToolTip("Permanently remove all Picasa & Standard people tags from loaded photos")
+        self.btn_batch_strip.clicked.connect(self.on_batch_strip)
+
+        self.btn_batch_sync = QPushButton("Batch: Sync All + Dates")
+        self.btn_batch_sync.setObjectName("PrimaryBtn")
+        self.btn_batch_sync.setToolTip("Bulk convert Picasa <-> Standard/Windows tags, remove NOTAG, and fix Modify Date to oldest")
+        self.btn_batch_sync.clicked.connect(lambda: self.run_batch_action("sync"))
+
+        top_layout.addWidget(self.btn_batch_dates)
+        top_layout.addWidget(self.btn_batch_strip)
+        top_layout.addWidget(self.btn_batch_sync)
 
         root_layout.addWidget(top_bar)
 
@@ -487,7 +513,8 @@ class MainWindow(QMainWindow):
         lbl_faces.setStyleSheet("font-weight: 600; font-size: 13px;")
         faces_hdr.addWidget(lbl_faces)
         faces_hdr.addStretch(1)
-        self.btn_delete_face = QPushButton("Remove Selected")
+        self.btn_delete_face = QPushButton("Remove")
+        self.btn_delete_face.setToolTip("Remove selected face box (Delete)")
         self.btn_delete_face.clicked.connect(self.on_delete_selected_face)
         faces_hdr.addWidget(self.btn_delete_face)
         right_layout.addLayout(faces_hdr)
@@ -499,7 +526,7 @@ class MainWindow(QMainWindow):
 
         # Conflict helper bar (hidden unless mismatch)
         self.conflict_frame = QFrame()
-        self.conflict_frame.setStyleSheet("background-color: #2A1F24; border: 1px solid #C0392B; border-radius: 6px;")
+        self.conflict_frame.setObjectName("ConflictFrame")
         conflict_layout = QVBoxLayout(self.conflict_frame)
         conflict_layout.setContentsMargins(8, 6, 8, 6)
         conflict_layout.setSpacing(4)
@@ -542,8 +569,9 @@ class MainWindow(QMainWindow):
 
         # Remembered Names
         rem_hdr = QHBoxLayout()
-        lbl_rem = QLabel("Remembered Names (click to assign)")
+        lbl_rem = QLabel("Remembered Names")
         lbl_rem.setStyleSheet("font-weight: 600; font-size: 12px;")
+        lbl_rem.setToolTip("Click any remembered name to assign it to the selected face")
         rem_hdr.addWidget(lbl_rem)
         rem_hdr.addStretch(1)
         self.combo_name_sort = QComboBox()
@@ -552,65 +580,87 @@ class MainWindow(QMainWindow):
         rem_hdr.addWidget(self.combo_name_sort)
         right_layout.addLayout(rem_hdr)
 
+        rem_filter_row = QHBoxLayout()
+        rem_filter_row.setSpacing(4)
         self.name_filter_input = QLineEdit()
         self.name_filter_input.setPlaceholderText("Filter remembered names...")
         self.name_filter_input.textChanged.connect(self._refresh_remembered_names)
-        right_layout.addWidget(self.name_filter_input)
+        self.btn_add_remembered = QPushButton("+")
+        self.btn_add_remembered.setFixedWidth(30)
+        self.btn_add_remembered.setToolTip("Save typed name to Remembered Names")
+        self.btn_add_remembered.clicked.connect(self.on_add_remembered_name)
+        self.btn_del_remembered = QPushButton("−")
+        self.btn_del_remembered.setFixedWidth(30)
+        self.btn_del_remembered.setToolTip("Forget selected remembered name")
+        self.btn_del_remembered.clicked.connect(self.on_forget_remembered_name)
+        rem_filter_row.addWidget(self.name_filter_input, stretch=1)
+        rem_filter_row.addWidget(self.btn_add_remembered)
+        rem_filter_row.addWidget(self.btn_del_remembered)
+        right_layout.addLayout(rem_filter_row)
 
         self.names_list = QListWidget()
         self.names_list.itemClicked.connect(self.on_remembered_name_clicked)
         right_layout.addWidget(self.names_list, stretch=1)
 
-        rem_btns = QHBoxLayout()
-        self.btn_add_remembered = QPushButton("+ Save Name")
-        self.btn_add_remembered.clicked.connect(self.on_add_remembered_name)
-        self.btn_del_remembered = QPushButton("- Forget Selected")
-        self.btn_del_remembered.clicked.connect(self.on_forget_remembered_name)
-        rem_btns.addWidget(self.btn_add_remembered)
-        rem_btns.addWidget(self.btn_del_remembered)
-        right_layout.addLayout(rem_btns)
-
         # Save Options & Actions
         opts_frame = QFrame()
-        opts_frame.setStyleSheet("background-color: #161922; border: 1px solid #2A303E; border-radius: 6px;")
+        opts_frame.setObjectName("OptsFrame")
         opts_layout = QVBoxLayout(opts_frame)
         opts_layout.setContentsMargins(8, 8, 8, 8)
-        opts_layout.setSpacing(5)
-
-        fmt_row = QHBoxLayout()
-        self.chk_write_picasa = QCheckBox("Write Picasa (MWG-RS)")
-        self.chk_write_picasa.setChecked(True)
-        self.chk_write_wlpg = QCheckBox("Write Standard (WLPG)")
-        self.chk_write_wlpg.setChecked(True)
-        fmt_row.addWidget(self.chk_write_picasa)
-        fmt_row.addWidget(self.chk_write_wlpg)
-        opts_layout.addLayout(fmt_row)
-
-        date_row = QHBoxLayout()
-        self.chk_fix_date = QCheckBox("Fix Modify Date to Oldest")
-        self.chk_fix_date.setChecked(True)
-        self.chk_remove_notag = QCheckBox("Remove NOTAG")
-        self.chk_remove_notag.setChecked(True)
-        date_row.addWidget(self.chk_fix_date)
-        date_row.addWidget(self.chk_remove_notag)
-        opts_layout.addLayout(date_row)
+        opts_layout.setSpacing(6)
 
         save_row = QHBoxLayout()
-        self.btn_save = QPushButton("Save Photo (Ctrl+S)")
+        save_row.setSpacing(6)
+        self.btn_save = QPushButton("Save (Ctrl+S)")
         self.btn_save.setObjectName("SuccessBtn")
         self.btn_save.clicked.connect(lambda: self.save_current_photo(advance=False))
 
-        self.btn_save_next = QPushButton("Save & Next")
+        self.btn_save_next = QPushButton("Save && Next")
         self.btn_save_next.setObjectName("PrimaryBtn")
+        self.btn_save_next.setToolTip("Save current photo and advance to next (Ctrl+Enter)")
         self.btn_save_next.clicked.connect(lambda: self.save_current_photo(advance=True))
         save_row.addWidget(self.btn_save)
         save_row.addWidget(self.btn_save_next)
         opts_layout.addLayout(save_row)
 
-        self.btn_strip_photo = QPushButton("Strip All People Tags (This Photo)")
+        sub_row = QHBoxLayout()
+        sub_row.setSpacing(6)
+        self.btn_toggle_options = QPushButton("Options ▸")
+        self.btn_toggle_options.setCheckable(True)
+        self.btn_toggle_options.setChecked(False)
+        self.btn_toggle_options.setToolTip("Show or hide tag writing and date options")
+        self.btn_toggle_options.toggled.connect(self._on_toggle_save_options)
+
+        self.btn_strip_photo = QPushButton("Strip Tags")
         self.btn_strip_photo.setObjectName("DangerBtn")
+        self.btn_strip_photo.setToolTip("Strip all Picasa & Standard people tags from this photo")
         self.btn_strip_photo.clicked.connect(self.on_strip_current_photo)
-        opts_layout.addWidget(self.btn_strip_photo)
+        sub_row.addWidget(self.btn_toggle_options)
+        sub_row.addWidget(self.btn_strip_photo)
+        opts_layout.addLayout(sub_row)
+
+        self.options_panel = QWidget()
+        self.options_panel.setStyleSheet("background: transparent; border: none;")
+        opt_grid = QGridLayout(self.options_panel)
+        opt_grid.setContentsMargins(2, 4, 2, 0)
+        opt_grid.setHorizontalSpacing(8)
+        opt_grid.setVerticalSpacing(4)
+
+        self.chk_write_picasa = QCheckBox("Picasa (MWG-RS)")
+        self.chk_write_picasa.setChecked(True)
+        self.chk_write_wlpg = QCheckBox("Standard (WLPG)")
+        self.chk_write_wlpg.setChecked(True)
+        self.chk_fix_date = QCheckBox("Fix Date to Oldest")
+        self.chk_fix_date.setChecked(True)
+        self.chk_remove_notag = QCheckBox("Remove NOTAG")
+        self.chk_remove_notag.setChecked(True)
+
+        opt_grid.addWidget(self.chk_write_picasa, 0, 0)
+        opt_grid.addWidget(self.chk_write_wlpg, 0, 1)
+        opt_grid.addWidget(self.chk_fix_date, 1, 0)
+        opt_grid.addWidget(self.chk_remove_notag, 1, 1)
+        self.options_panel.setVisible(False)
+        opts_layout.addWidget(self.options_panel)
 
         right_layout.addWidget(opts_frame)
         splitter.addWidget(right_panel)
@@ -630,6 +680,30 @@ class MainWindow(QMainWindow):
 
     def canvas_toggle_boxes(self, checked: bool) -> None:
         self.canvas.set_show_boxes(checked)
+
+    def _on_toggle_save_options(self, checked: bool) -> None:
+        self.options_panel.setVisible(checked)
+        self.btn_toggle_options.setText("Options ▾" if checked else "Options ▸")
+
+    def _enable_global_drop(self) -> None:
+        """Allow dropping files/folders anywhere on the window, including canvas and lists."""
+        app = QApplication.instance()
+        if app is not None:
+            app.installEventFilter(self)
+        for widget in self.findChildren(QWidget):
+            widget.setAcceptDrops(True)
+
+    def eventFilter(self, obj, event) -> bool:
+        etype = event.type()
+        if etype in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
+            if isinstance(obj, QWidget) and obj.window() is self and event.mimeData().hasUrls():
+                event.acceptProposedAction()
+                return True
+        elif etype == QEvent.Type.Drop:
+            if isinstance(obj, QWidget) and obj.window() is self and event.mimeData().hasUrls():
+                self.dropEvent(event)
+                return True
+        return super().eventFilter(obj, event)
 
     # ---- Drag & Drop ----
 
@@ -654,6 +728,9 @@ class MainWindow(QMainWindow):
                             paths.append(os.path.join(root, f))
             elif os.path.isfile(local) and os.path.splitext(local)[1].lower() in IMAGE_EXTENSIONS:
                 paths.append(local)
+        if paths and self.chk_clear_on_drop.isChecked() and self._photo_order:
+            if not self._clear_list_internal():
+                return
         self._enqueue_files(paths)
 
     def on_add_files(self) -> None:
@@ -673,14 +750,14 @@ class MainWindow(QMainWindow):
                     paths.append(os.path.join(root, f))
         self._enqueue_files(paths)
 
-    def on_clear_list(self) -> None:
+    def _clear_list_internal(self) -> bool:
         if any(self._dirty.values()):
             ans = QMessageBox.question(
                 self, "Unsaved Changes", "Clear list and discard unsaved changes?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             )
             if ans != QMessageBox.StandardButton.Yes:
-                return
+                return False
         self._photo_order.clear()
         self._metadata.clear()
         self._working_faces.clear()
@@ -692,6 +769,10 @@ class MainWindow(QMainWindow):
         self.lbl_sync_badge.setText("")
         self.conflict_frame.setVisible(False)
         self._refresh_queue_list()
+        return True
+
+    def on_clear_list(self) -> None:
+        self._clear_list_internal()
 
     def _enqueue_files(self, paths: List[str]) -> None:
         new_paths = []

@@ -2,19 +2,26 @@
 
 All notable changes to **Photo Face Fixer** are documented in this file.
 
-## [Unreleased]
+## [1.0.2] - 2026-12-07
 
 ### Changed
 - Reorganized project layout: moved application source files into `app/` and icon assets into `assets/`.
 - Updated `app/face_fixer.py` resource path resolution to load `assets/app_icon.ico` both from source and when bundled with PyInstaller.
 - Moved and renamed `Build EXE.bat` to `releases/Compile EXE.bat`, and updated it to read the version from `app/version.py` and output the standalone executable to `releases/Photo Face Fixer v<version>.exe`.
-- Updated `README.md` with cross-platform installation and run instructions for Windows, macOS, and Linux.
+- Updated `README.md` with cross-platform installation and run instructions for Windows, macOS, and Linux, plus logo and badges.
+- Cleaned up the UI and buttons in `app/main_window.py`: shortened top-bar and action button labels, moved `+` / `−` remembered-name actions inline with the filter box, collapsed the bottom-right save/date checkboxes into an expandable `Options` panel, and moved `Batch: Sync All + Dates` with the other batch buttons to the top right.
+- Enabled whole-window drag-and-drop via `eventFilter` so photos and folders can be dropped anywhere on the window (including over the photo canvas and lists).
+
+### Fixed
+- Fixed widget layering and transparency issues in `DARK_STYLESHEET` by scoping panel/frame styles by object name and keeping labels/checkboxes transparent.
+- Fixed the `Save & Next` button text rendering with an underscore by escaping the ampersand (`Save && Next`).
 
 ### Added
+- `Clear on drop` checkbox in the top bar to automatically clear the existing photo list when dropping new images or folders.
 - `app/requirements.txt` listing external Python dependencies (`PyQt6`, `PyExifTool`).
 - `Install Photo Face Fixer (Windows).bat` and `Install Photo Face Fixer (Linux & macOS).sh` to create `.venv` and install dependencies.
 - `Run Photo Face Fixer (Windows).bat` and `Run Photo Face Fixer (Linux & macOS).sh` to launch the application using `.venv`.
-- `.gitignore` to exclude virtual environments, Python cache files, PyInstaller build artifacts, `releases/`, local `remembered_names.json`, and IDE/OS metadata files.
+- `.gitignore` to exclude virtual environments, Python cache files, PyInstaller build artifacts, `releases/` executables, local `remembered_names.json`, and IDE/OS metadata files.
 
 ### Removed
 - Replaced legacy `Launch Face Fixer.bat` with `Run Photo Face Fixer (Windows).bat`.
